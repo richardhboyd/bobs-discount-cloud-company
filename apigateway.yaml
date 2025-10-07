@@ -1,0 +1,385 @@
+openapi: "3.0.1"
+info:
+  title: "example"
+  version: "2025-09-24T22:36:52Z"
+servers:
+- url: "https://api.us-east-1.whybobs.com/"
+paths:
+  /database:
+    get:
+      operationId: "ListDatabases"
+      responses:
+        "200":
+          description: "200 response"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListDatabasesResponse"
+      security:
+        - api_key: []
+      x-amazon-apigateway-integration:
+        uri: "${listDatabasesFunctionInvocationArn}"
+        credentials: "${apigwExectionRole}"
+        httpMethod: "POST"
+        responses:
+          default:
+            statusCode: "200"
+        requestTemplates:
+          application/json: "#set($context.requestOverride.path.body = $input.body)\n\
+            {\"statusCode\": 200, \"requestBody\": $input.json('$')}"
+        passthroughBehavior: "when_no_templates"
+        timeoutInMillis: 29000
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+    post:
+      operationId: "CreateDatabase"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDatabaseRequest"
+        required: true
+      responses:
+        "200":
+          description: "200 response"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateDatabaseResponse"
+      security:
+        - api_key: []
+      x-amazon-apigateway-request-validator: "Validate body"
+      x-amazon-apigateway-integration:
+        uri: "${createDatabasesFunctionInvocationArn}"
+        credentials: "${apigwExectionRole}"
+        httpMethod: "POST"
+        responses:
+          default:
+            statusCode: "200"
+        requestTemplates:
+          application/json: "#set($context.requestOverride.path.body = $input.body)\n\
+            {\"statusCode\": 200, \"requestBody\": $input.json('$')}"
+        passthroughBehavior: "when_no_templates"
+        timeoutInMillis: 29000
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+    options:
+      responses:
+        "200":
+          description: "200 response"
+          headers:
+            Access-Control-Allow-Origin:
+              schema:
+                type: "string"
+            Access-Control-Allow-Methods:
+              schema:
+                type: "string"
+            Access-Control-Allow-Headers:
+              schema:
+                type: "string"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Empty"
+      security:
+        - api_key: []
+      x-amazon-apigateway-integration:
+        responses:
+          default:
+            statusCode: "200"
+            responseParameters:
+              method.response.header.Access-Control-Allow-Methods: "'DELETE,GET,HEAD,OPTIONS,PATCH,POST,PUT'"
+              method.response.header.Access-Control-Allow-Headers: "'Content-Type,Authorization,X-Amz-Date,api_key,X-Amz-Security-Token'"
+              method.response.header.Access-Control-Allow-Origin: "'*'"
+        requestTemplates:
+          application/json: "{\"statusCode\": 200}"
+        passthroughBehavior: "when_no_match"
+        type: "mock"
+  /database/{databaseId}:
+    delete:
+      parameters:
+      - name: "databaseId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+      responses:
+        "200":
+          description: "200 response"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Empty"
+      security:
+        - api_key: []
+      x-amazon-apigateway-integration:
+        uri: "${deleteDatabasesFunctionInvocationArn}"
+        credentials: "${apigwExectionRole}"
+        httpMethod: "POST"
+        responses:
+          default:
+            statusCode: "200"
+        requestParameters:
+          integration.request.path.databaseId: "method.request.path.databaseId"
+        requestTemplates:
+          application/json: "{\"statusCode\": 200}"
+        passthroughBehavior: "when_no_templates"
+        timeoutInMillis: 29000
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+  /database/{databaseId}/items:
+    get:
+      parameters:
+      - name: "databaseId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+      - name: key
+        in: query
+        description: Key to retrieve from the database
+        schema:
+          type: string
+      responses:
+        "200":
+          description: "200 response"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListDatabaseItemsResponse"
+      security:
+        - api_key: []
+      x-amazon-apigateway-integration:
+        uri: "${getDatabaseItemFunctionInvocationArn}"
+        credentials: "${apigwExectionRole}"
+        httpMethod: "POST"
+        responses:
+          default:
+            statusCode: "200"
+        requestTemplates:
+          application/json: "#set($context.requestOverride.path.body = $input.body)\n\
+            {\"statusCode\": 200, \"requestBody\": $input.json('$')}"
+        passthroughBehavior: "when_no_templates"
+        timeoutInMillis: 29000
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+    put:
+      parameters:
+      - name: "databaseId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddItemRequest"
+        required: true
+      responses:
+        "200":
+          description: "200 response"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AddItemResponse"
+      security:
+        - api_key: []
+      x-amazon-apigateway-integration:
+        responses:
+          default:
+            statusCode: "200"
+        requestTemplates:
+          application/json: "{\"statusCode\": 200}"
+        passthroughBehavior: "when_no_match"
+        type: "mock"
+    post:
+      parameters:
+      - name: "databaseId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddItemRequest"
+        required: true
+      responses:
+        "200":
+          description: "200 response"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AddItemResponse"
+      security:
+        - api_key: []
+      x-amazon-apigateway-integration:
+        uri: "${addDatabaseItemFunctionInvocationArn}"
+        credentials: "${apigwExectionRole}"
+        httpMethod: "POST"
+        responses:
+          default:
+            statusCode: "200"
+        requestTemplates:
+          application/json: "#set($context.requestOverride.path.body = $input.body)\n\
+            {\"statusCode\": 200, \"requestBody\": $input.json('$')}"
+        passthroughBehavior: "when_no_templates"
+        timeoutInMillis: 29000
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+    delete:
+      parameters:
+      - name: "databaseId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+      - name: key
+        in: query
+        required: true
+        description: Key to retrieve from the database
+        schema:
+          type: string
+      responses:
+        "200":
+          description: "200 response"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AddItemResponse"
+      security:
+        - api_key: []
+      x-amazon-apigateway-integration:
+        uri: "${deleteDatabaseItemFunctionInvocationArn}"
+        credentials: "${apigwExectionRole}"
+        httpMethod: "POST"
+        responses:
+          default:
+            statusCode: "200"
+        requestTemplates:
+          application/json: "#set($context.requestOverride.path.body = $input.body)\n\
+            {\"statusCode\": 200, \"requestBody\": $input.json('$')}"
+        passthroughBehavior: "when_no_templates"
+        timeoutInMillis: 29000
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+    options:
+      parameters:
+      - name: "databaseId"
+        in: "path"
+        required: true
+        schema:
+          type: "string"
+      responses:
+        "200":
+          description: "200 response"
+          headers:
+            Access-Control-Allow-Origin:
+              schema:
+                type: "string"
+            Access-Control-Allow-Methods:
+              schema:
+                type: "string"
+            Access-Control-Allow-Headers:
+              schema:
+                type: "string"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Empty"
+      security:
+        - api_key: []
+      x-amazon-apigateway-integration:
+        responses:
+          default:
+            statusCode: "200"
+            responseParameters:
+              method.response.header.Access-Control-Allow-Methods: "'DELETE,GET,HEAD,OPTIONS,PATCH,POST,PUT'"
+              method.response.header.Access-Control-Allow-Headers: "'Content-Type,Authorization,X-Amz-Date,api_key,X-Amz-Security-Token'"
+              method.response.header.Access-Control-Allow-Origin: "'*'"
+        requestTemplates:
+          application/json: "{\"statusCode\": 200}"
+        passthroughBehavior: "when_no_match"
+        type: "mock"
+components:
+  schemas:
+    AddItemRequest:
+      required:
+      - "key"
+      - "value"
+      type: "object"
+      properties:
+        key:
+          type: "string"
+        value:
+          type: "string"
+    CreateDatabaseRequest:
+      required:
+      - "name"
+      type: "object"
+      properties:
+        name:
+          type: "string"
+    Empty:
+      title: "Empty Schema"
+      type: "object"
+    ListDatabaseItemsResponse:
+      type: "array"
+      items:
+        required:
+        - "key"
+        - "value"
+        type: "object"
+        properties:
+          key:
+            type: "string"
+          value:
+            type: "string"
+    AddItemResponse:
+      required:
+      - "key"
+      - "value"
+      type: "object"
+      properties:
+        key:
+          type: "string"
+        value:
+          type: "string"
+    CreateDatabaseResponse:
+      required:
+      - "id"
+      - "name"
+      type: "object"
+      properties:
+        id:
+          type: "string"
+          format: "uuid"
+        name:
+          type: "string"
+    ListDatabasesResponse:
+      type: "object"
+      properties:
+        databases:
+          type: "array"
+          items:
+            required:
+            - "id"
+            - "name"
+            type: "object"
+            properties:
+              id:
+                type: "string"
+                format: "uuid"
+              name:
+                type: "string"
+  securitySchemes:
+    api_key:
+      type: "apiKey"
+      name: "api_key"
+      in: "header"
+x-amazon-apigateway-request-validators:
+  Validate body:
+    validateRequestParameters: false
+    validateRequestBody: true
